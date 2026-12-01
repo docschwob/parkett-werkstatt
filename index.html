@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parkett-Werkstatt</title>
+<style>
+:root{--bg:#F4F6F8;--card:#fff;--ink:#1F2A33;--mut:#5C6B77;--line:#D5DDE3;--grid:#E3E9EE;--navy:#00578A;--navyL:#E1ECF3;--mag:#B5175E;--magL:#F7E3EC;--ok:#2E7D32;--okL:#E3F1E4;--warn:#B26A00;--warnL:#FFF1DB;
+--p3:#F2C14E;--p4:#6FB1E4;--p5:#F4A259;--p6:#E58AA6;--p8:#86C98A;--p10:#B7A3E0;--p12:#8FD0D3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12181D;--card:#1B242B;--ink:#E7EDF1;--mut:#9AA9B4;--line:#33414C;--grid:#26313A;--navy:#5DB0E6;--navyL:#1C3445;--mag:#F06CA5;--magL:#3A1E2B;--ok:#7CCB80;--okL:#1E3320;--warn:#F2B35B;--warnL:#3A2C14;
+--p3:#B8902F;--p4:#3F7FB0;--p5:#B8743A;--p6:#A9506E;--p8:#4E8F53;--p10:#7B68AD;--p12:#4E9396}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:14px 16px 6px;max-width:760px;margin:0 auto;display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+header h1{font-size:20px;margin:0}
+header p{margin:2px 0 0;color:var(--mut);font-size:14px}
+header button{font-size:13px;min-height:36px;padding:6px 10px;white-space:nowrap}
+nav{display:flex;gap:6px;padding:8px 16px;max-width:760px;margin:0 auto;flex-wrap:wrap}
+nav button{flex:1;min-width:100px;font-size:14px;padding:8px 6px}
+main{max-width:760px;margin:0 auto;padding:0 16px 40px}
+body.pres{font-size:19px}
+body.pres header,body.pres nav,body.pres main,body.pres .foot{max-width:1180px}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 12px;cursor:pointer;min-height:42px}
+button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+button.onb{background:var(--mag);border-color:var(--mag);color:#fff}
+button.primary{background:var(--mag);border-color:var(--mag);color:#fff;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+nav button.b.on{background:var(--mag);border-color:var(--mag)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.seg button{min-width:0;padding:8px 6px;font-size:14px}
+.seg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.seg3 button{min-width:0;padding:7px 4px;font-size:13px}
+.seg4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.seg4 button{min-width:0;padding:7px 4px;font-size:14px}
+svg{width:100%;height:auto;max-height:78vh;display:block;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--card);border-radius:10px}
+.hint{color:var(--mut);font-size:14px;margin:6px 0 0}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.badge{font-size:13px;padding:4px 9px;border-radius:999px;background:var(--navyL);color:var(--ink)}
+.badge.m{background:var(--magL)} .badge.g{background:var(--okL)} .badge.o{background:transparent;border:1px dashed var(--line);color:var(--mut)}
+button.badge{min-height:0;border:0;cursor:pointer}
+label.tg{display:flex;align-items:center;gap:6px;font-size:14px;padding:4px 0}
+input[type=range]{width:100%}
+.task{font-size:17px;margin:0 0 8px}
+.fb{border-radius:12px;padding:12px;margin-top:10px}
+.fb.ok{background:var(--okL)} .fb.no{background:var(--warnL)}
+.fb p{margin:6px 0 0}
+.big{font-size:56px;font-weight:800;line-height:1;color:var(--mag);text-align:center;margin:6px 0}
+.fingers{text-align:center;font-size:15px;color:var(--mut)}
+.score{font-size:14px;color:var(--mut)}
+h2{font-size:17px;margin:0 0 8px}
+.foot{color:var(--mut);font-size:12px;text-align:center;max-width:760px;margin:18px auto 0;padding:0 16px 24px}
+.foot p{margin:2px 0}
+.foot a,.card a{color:var(--navy)}
+.foot summary{cursor:pointer;color:var(--ink)}
+.foot details p{text-align:left;margin:6px 0}
+.kick{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--navy);margin:0 0 6px}
+.kick.b{color:var(--mag)}
+.part.a{border-left:6px solid var(--navy)} .part.b{border-left:6px solid var(--mag)}
+.part h2{font-size:19px}
+.bridge{background:var(--navyL);font-size:15px}
+.card details summary{cursor:pointer;font-size:15px}
+.gen button{font-weight:700}
+@media (max-width:560px){.gen{grid-template-columns:1fr 1fr}}
+.polys{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}.polys button{min-width:0;padding:7px 4px;font-size:14px;white-space:nowrap}
+.gen small{display:block;font-weight:400;font-size:11px;opacity:.85}
+.typ{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.typ button{text-align:left;font-size:14px;padding:8px 10px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:3px;border:1px solid var(--ink)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Parkett-Werkstatt</h1>
+    <p>Lernen und Anwenden von Geometrie · Bandornamente und Parkettierungen</p>
+  </div>
+  <button id="presBtn" title="Größere Darstellung für Beamer und Hörsaal">Präsentieren</button>
+</header>
+<nav id="nav">
+  <button data-v="start">Start</button>
+  <button data-v="band">I · Band-Labor</button>
+  <button data-v="bestimmen">I · Band bestimmen</button>
+  <button data-v="ecken" class="b">II · Ecken-Labor</button>
+  <button data-v="vieleck" class="b">II · Dreieck &amp; Viereck</button>
+</nav>
+<main id="app"></main>
+<footer class="foot">
+  <p>Urheber: Dr. Simeon Schwob (GIMB, Universität Münster) · privates Angebot</p>
+  <p>Keine Datenerhebung, Fortschritt nur in Ihrem Browser · Code: MIT · Materialien: CC BY 4.0 · <a href="https://docschwob.github.io/impressum.html" target="_blank" rel="noopener">Impressum</a></p>
+  <details>
+    <summary>Lizenz und Datenschutz</summary>
+    <p>Die App sendet keine Eingaben an einen Server. Der Übungsstand wird nur in Ihrem Browser gespeichert (localStorage) und lässt sich dort löschen.</p>
+    <p>Die Seite wird über GitHub Pages bereitgestellt. GitHub verarbeitet dabei technisch notwendige Zugriffsdaten wie die IP-Adresse (<a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>). Dienste Dritter sind nicht eingebunden.</p>
+    <p>Programmcode: <a href="https://opensource.org/license/mit" target="_blank" rel="noopener">MIT-Lizenz</a>. Aufgaben, Texte und Abbildungen: <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>. <a href="https://github.com/docschwob/parkett-werkstatt" target="_blank" rel="noopener">Quellcode auf GitHub</a></p>
+  </details>
+</footer>
+
+<script>
+// ==CORE==
+// ---------- Geometrie ----------
+const V=(x,y)=>({x,y}), add=(a,b)=>V(a.x+b.x,a.y+b.y), sub=(a,b)=>V(a.x-b.x,a.y-b.y), mul=(a,k)=>V(a.x*k,a.y*k);
+const dot=(a,b)=>a.x*b.x+a.y*b.y, len=a=>Math.hypot(a.x,a.y), cross=(a,b)=>a.x*b.y-a.y*b.x;
+const mod=(x,m)=>((x%m)+m)%m, rad=d=>d*Math.PI/180, U=a=>V(Math.cos(a),Math.sin(a));
+const pointRefl=(P,Z)=>add(Z,sub(Z,P));
+const PTS=(...a)=>{const o=[];for(let i=0;i<a.length;i+=2)o.push(V(a[i],a[i+1]));return o;};
+const chain=(pts,closed)=>{const s=[];for(let i=0;i<pts.length-1;i++)s.push([pts[i],pts[i+1]]);if(closed)s.push([pts[pts.length-1],pts[0]]);return s;};
+const SEG=(x1,y1,x2,y2)=>[V(x1,y1),V(x2,y2)];
+const mapSegs=(segs,f)=>segs.map(([a,b])=>[f(a),f(b)]);
+
+// ---------- Bandornamente: Deckabbildungen eines Streifens ----------
+// Abbildung des Streifens auf sich: (x,y) -> (a·x + t, b·y) mit a, b = ±1
+const iso=(a,b,t)=>({a,b,t});
+const isoApply=(g,p)=>V(g.a*p.x+g.t,g.b*p.y);
+const isoMul=(g,h)=>iso(g.a*h.a,g.b*h.b,g.a*h.t+g.t);
+function closure(gens,w){
+  const key=g=>g.a+','+g.b+','+Math.round(mod(g.t,w)*1000)%Math.round(w*1000);
+  const out=[iso(1,1,0)],seen=new Set([key(out[0])]);
+  for(let i=0;i<out.length;i++)for(const s of gens){const n=isoMul(s,out[i]);n.t=mod(n.t,w);if(!seen.has(key(n))){seen.add(key(n));out.push(n);}}
+  return out;
+}
+const W0=4; // Periode der erzeugten Bänder
+const GEN={Q:iso(-1,1,0),L:iso(1,-1,0),D:iso(-1,-1,W0/2),S:iso(1,-1,W0/2)};
+const SETS={1:'',2:'D',3:'Q',4:'S',5:'LS',6:'QDS',7:'QLDS'};
+const typLabel=t=>['T'].concat(SETS[t].split('').filter(Boolean)).join(', ');
+function typeOf(s){if(s.L)return s.Q?7:5;if(s.Q)return (s.D||s.S)?6:3;if(s.D)return 2;return s.S?4:1;}
+
+function ptSegDist(p,a,b){const d=sub(b,a),l=dot(d,d);let t=l?dot(sub(p,a),d)/l:0;t=Math.max(0,Math.min(1,t));return len(sub(p,add(a,mul(d,t))));}
+function mkBand(segs,w){const pts=[];for(const [a,b] of segs){const n=Math.max(1,Math.ceil(len(sub(b,a))/.12));for(let i=0;i<=n;i++)pts.push(add(a,mul(sub(b,a),i/n)));}return {segs,w,pts};}
+function onBand(B,q){for(const [a,b] of B.segs){const k=Math.round((q.x-(a.x+b.x)/2)/B.w);for(let kk=k-1;kk<=k+1;kk++)if(ptSegDist(V(q.x-kk*B.w,q.y),a,b)<.02)return true;}return false;}
+function isSym(B,g){for(const p of B.pts)if(!onBand(B,isoApply(g,p)))return false;return true;}
+function analyse(B){
+  const w=B.w,st=1/16;let tau=w;
+  for(let t=st;t<w-1e-9;t+=st)if(isSym(B,iso(1,1,t))){tau=t;break;}
+  const find=(a,b,from)=>{for(let t=from;t<tau-1e-9;t+=st)if(isSym(B,iso(a,b,t)))return t;return null;};
+  const tQ=find(-1,1,0),tD=find(-1,-1,0),L=isSym(B,iso(1,-1,0)),tG=L?null:find(1,-1,st);
+  const set={Q:tQ!==null,L,D:tD!==null,S:L||tG!==null};
+  return {tau,tQ,tD,L,tG,set,type:typeOf(set)};
+}
+const setText=s=>['T'].concat(['Q','L','D','S'].filter(k=>s[k])).join(', ');
+
+// Buchstaben als exakt symmetrische Blockbuchstaben (Höhe von -1 bis 1)
+const LB=[SEG(-.35,1,-.35,-1)].concat(chain(PTS(-.35,0,.15,0,.4,-.25,.4,-.75,.15,-1,-.35,-1)));
+const LET={
+  L:chain(PTS(-.45,1,-.45,-1,.45,-1)),
+  N:chain(PTS(-.45,-1,-.45,1,.45,-1,.45,1)),
+  A:chain(PTS(-.55,-1,0,1,.55,-1)).concat([SEG(-.275,0,.275,0)]),
+  D:chain(PTS(-.45,-1,-.45,1,.15,1,.45,.55,.45,-.55,.15,-1,-.45,-1)),
+  H:[SEG(-.45,-1,-.45,1),SEG(.45,-1,.45,1),SEG(-.45,0,.45,0)],
+  E:chain(PTS(.45,1,-.45,1,-.45,-1,.45,-1)).concat([SEG(-.45,0,.3,0)]),
+  b:LB, d:mapSegs(LB,p=>V(-p.x,p.y)), p:mapSegs(LB,p=>V(p.x,-p.y)), q:mapSegs(LB,p=>V(-p.x,-p.y))
+};
+function letterBand(str){let segs=[];[...str].forEach((c,i)=>{segs=segs.concat(mapSegs(LET[c],p=>V(p.x+2*i,p.y)));});return mkBand(segs,2*str.length);}
+const FMOTIF=[SEG(.5,.3,.5,1.3),SEG(.5,1.3,1.2,1.3),SEG(.5,.85,1,.85)];
+function genBand(keys,motif,w){const G=closure(keys.map(k=>GEN[k]),w||W0);let segs=[];for(const g of G)segs=segs.concat(mapSegs(motif||FMOTIF,p=>isoApply(g,p)));return mkBand(segs,w||W0);}
+const MUSTER={
+  Fahnen:mkBand([SEG(0,-.9,0,.9)].concat(chain(PTS(0,.9,.8,.55,0,.2))),2),
+  'Sägezahn':mkBand(chain(PTS(0,-.7,2,.7,2,-.7)),2),
+  Kamm:mkBand([SEG(0,-.8,2,-.8),SEG(1,-.8,1,.7)],2),
+  'Fußspuren':mkBand(chain(PTS(-.5,.35,.3,.35,.55,.65,.3,.95,-.5,.95),true).concat(chain(PTS(.5,-.35,1.3,-.35,1.55,-.65,1.3,-.95,.5,-.95),true)),2),
+  Pfeile:mkBand(chain(PTS(0,.9,.8,0,0,-.9)),2),
+  Zickzack:mkBand(chain(PTS(0,-.8,1,.8,2,-.8)),2),
+  Schienen:mkBand([SEG(0,.8,2,.8),SEG(0,-.8,2,-.8),SEG(1,-.8,1,.8)],2)
+};
+
+// ---------- Parkette aus regelmäßigen Vielecken ----------
+const H3=Math.sqrt(3)/2;
+const inner=n=>180*(n-2)/n;
+function reg(n,c,rot){const R=1/(2*Math.sin(Math.PI/n));return {n,pts:Array.from({length:n},(_,k)=>add(c,mul(U(rad(rot+360*k/n)),R)))};}
+function canon(seq){const n=seq.length;let best=null;for(const s of [seq,seq.slice().reverse()])for(let i=0;i<n;i++){const r=s.slice(i).concat(s.slice(0,i));if(!best||cmp(r,best)<0)best=r;}return best.join('.');}
+function cmp(a,b){for(let i=0;i<a.length;i++){if(a[i]!==b[i])return a[i]-b[i];}return 0;}
+function latKey(c,a,b){const det=cross(a,b),u=mod(cross(c,b)/det,1),v=mod(cross(a,c)/det,1);const r=x=>Math.round(x*1000)%1000;return r(u)+','+r(v);}
+function dedup(polys,a,b){const seen=new Set(),out=[];for(const p of polys){const c=mul(p.pts.reduce((s,q)=>add(s,q),V(0,0)),1/p.pts.length),k=p.n+':'+latKey(c,a,b);if(!seen.has(k)){seen.add(k);out.push(p);}}return out;}
+function tiling(id){
+  const tri=(...a)=>({n:3,pts:PTS(...a)});
+  if(id==='3.3.3.3.3.3')return {a:V(1,0),b:V(.5,H3),polys:[tri(0,0,1,0,.5,H3),tri(1,0,1.5,H3,.5,H3)]};
+  if(id==='4.4.4.4')return {a:V(1,0),b:V(0,1),polys:[reg(4,V(.5,.5),45)]};
+  if(id==='6.6.6')return {a:V(2*H3,0),b:V(H3,1.5),polys:[reg(6,V(0,0),30)]};
+  if(id==='3.6.3.6')return {a:V(2,0),b:V(1,2*H3),polys:[reg(6,V(0,0),0),tri(1,0,1.5,H3,.5,H3),tri(.5,H3,-.5,H3,0,2*H3)]};
+  if(id==='4.8.8'){const d=1+Math.SQRT2;return {a:V(d,0),b:V(0,d),polys:[reg(8,V(0,0),22.5),reg(4,V(d/2,d/2),0)]};}
+  if(id==='3.3.3.4.4')return {a:V(1,0),b:V(.5,1+H3),polys:[{n:4,pts:PTS(0,0,1,0,1,1,0,1)},tri(0,1,1,1,.5,1+H3),tri(1,1,1.5,1+H3,.5,1+H3)]};
+  if(id==='3.3.4.3.4'){const p=Math.sqrt(2+Math.sqrt(3)),a=V(p,0),b=V(0,p),sq=[reg(4,V(0,0),60),reg(4,V(p/2,p/2),30)];let ts=[];
+    for(const s of sq){const c=mul(s.pts.reduce((x,q)=>add(x,q),V(0,0)),.25);for(let i=0;i<4;i++){const A=s.pts[i],B=s.pts[(i+1)%4],M=mul(add(A,B),.5),o=sub(M,c);ts.push({n:3,pts:[A,B,add(M,mul(o,H3/len(o)))]});}}
+    return {a,b,polys:sq.concat(dedup(ts,a,b))};}
+  if(id==='3.3.3.3.6'){const e1=V(1,0),e2=V(.5,H3),a=V(2.5,H3),b=V(.5,3*H3),isC=(i,j)=>mod(3*i+j,7)===0&&mod(-i+2*j,7)===0;let ts=[];
+    for(let i=-4;i<=5;i++)for(let j=-4;j<=5;j++){const P=(x,y)=>add(mul(e1,x),mul(e2,y));
+      if(!isC(i,j)&&!isC(i+1,j)&&!isC(i,j+1))ts.push({n:3,pts:[P(i,j),P(i+1,j),P(i,j+1)]});
+      if(!isC(i+1,j)&&!isC(i+1,j+1)&&!isC(i,j+1))ts.push({n:3,pts:[P(i+1,j),P(i+1,j+1),P(i,j+1)]});}
+    return {a,b,polys:[reg(6,V(0,0),0)].concat(dedup(ts,a,b))};}
+  const tl=d=>{const a=V(d,0),b=V(d/2,d*H3);return {a,b,c1:mul(add(a,b),1/3),c2:mul(add(a,b),2/3),sq:[reg(4,mul(a,.5),45),reg(4,mul(b,.5),105),reg(4,mul(add(a,b),.5),165)]};};
+  if(id==='3.12.12'){const t=tl(2+Math.sqrt(3));return {a:t.a,b:t.b,polys:[reg(12,V(0,0),15),reg(3,t.c1,30),reg(3,t.c2,90)]};}
+  if(id==='4.6.12'){const t=tl(3+Math.sqrt(3));return {a:t.a,b:t.b,polys:[reg(12,V(0,0),15),reg(6,t.c1,0),reg(6,t.c2,0)].concat(t.sq)};}
+  if(id==='3.4.6.4'){const t=tl(1+Math.sqrt(3));return {a:t.a,b:t.b,polys:[reg(6,V(0,0),30),reg(3,t.c1,90),reg(3,t.c2,30)].concat(t.sq)};}
+  return null;
+}
+const REGULAR=['3.3.3.3.3.3','4.4.4.4','6.6.6'];
+const SEMI=['3.3.3.3.6','3.3.3.4.4','3.3.4.3.4','3.4.6.4','3.6.3.6','3.12.12','4.6.12','4.8.8'];
+function patch(id,N){const T=tiling(id),out=[];for(let m=-N;m<=N;m++)for(let k=-N;k<=N;k++){const t=add(mul(T.a,m),mul(T.b,k));for(const p of T.polys)out.push({n:p.n,pts:p.pts.map(q=>add(q,t))});}return out;}
+
+// ---------- Dreieck und Viereck ----------
+const area2=P=>P.reduce((s,p,i)=>s+cross(p,P[(i+1)%P.length]),0);
+function segMeet(a,b,c,d){const o=(p,q,r)=>Math.sign(cross(sub(q,p),sub(r,p)));return o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0;}
+function validPoly(P){if(Math.abs(area2(P))<3)return false;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];if(len(sub(a,b))<1)return false;}
+  if(P.length===4){if(segMeet(P[0],P[1],P[2],P[3])||segMeet(P[1],P[2],P[3],P[0]))return false;
+    for(let i=0;i<4;i++){const p=P[i],a=P[(i+1)%4],b=P[(i+2)%4],c=P[(i+3)%4];if(ptSegDist(p,a,b)<.4||ptSegDist(p,b,c)<.4)return false;}}
+  return true;}
+function tileData(P){const M=mul(add(P[0],P[1]),.5),t1=sub(P[2],P[0]),t2=P.length===3?sub(P[2],P[1]):sub(P[3],P[1]);return {M,t1,t2,P2:P.map(p=>pointRefl(p,M))};}
+function angles(P){const s=Math.sign(area2(P)),n=P.length;return P.map((p,i)=>{const A=sub(P[(i+n-1)%n],p),B=sub(P[(i+1)%n],p);let a=Math.atan2(cross(B,A),dot(B,A))*s;return mod(a,2*Math.PI)*180/Math.PI;});}
+// ==/CORE==
+
+// ---------- SVG-Helfer ----------
+let clipN=0;const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+function board(container,x0,y0,w,h){
+  const s=el('svg',{viewBox:`${x0} ${-(y0+h)} ${w} ${h}`});container.appendChild(s);
+  const id='cl'+(++clipN),cp=el('clipPath',{id},el('defs',{},s));el('rect',{x:x0,y:y0,width:w,height:h},cp);
+  const g=el('g',{transform:'scale(1,-1)','clip-path':`url(#${id})`},s);return {svg:s,g};
+}
+function label(g,P,t,color,size=.5,anchor='middle'){const tx=el('text',{x:P.x,y:-P.y,'font-size':size,fill:color,'font-weight':700,'text-anchor':anchor,transform:'scale(1,-1)'},g);tx.textContent=t;return tx;}
+function svgPoint(svg,evt){const p=svg.createSVGPoint();p.x=evt.clientX;p.y=evt.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return V(q.x,-q.y);}
+function arrow(g,A,B,color,w=.07){el('line',{x1:A.x,y1:A.y,x2:B.x,y2:B.y,stroke:color,'stroke-width':w},g);const d=mul(sub(B,A),1/len(sub(B,A))),n=V(-d.y,d.x),h=.34;const p1=add(sub(B,mul(d,h)),mul(n,h*.5)),p2=sub(sub(B,mul(d,h)),mul(n,h*.5));el('polygon',{points:`${B.x},${B.y} ${p1.x},${p1.y} ${p2.x},${p2.y}`,fill:color},g);}
+const ptsAttr=P=>P.map(p=>`${p.x},${p.y}`).join(' ');
+function handle(g,P,color,key,r=.2){el('circle',{cx:P.x,cy:P.y,r,fill:color,stroke:'#fff','stroke-width':.06},g);const h=el('circle',{cx:P.x,cy:P.y,r:.6,fill:'transparent',style:'cursor:grab'},g);h.dataset.h=key;}
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fmt=x=>{const r=Math.round(x*10)/10;return (Math.abs(r-Math.round(r))<1e-9?Math.round(r):r).toString().replace('.',',');};
+
+// ---------- Band zeichnen ----------
+const BX=-6.2,BW=12.4,BH=1.75;
+function bandBoard(c){const b=board(c,BX,-BH-.15,BW,2*BH+.3);return b;}
+function strip(g){for(const y of [-BH,BH])el('line',{x1:BX,y1:y,x2:BX+BW,y2:y,stroke:css('--line'),'stroke-width':.04},g);}
+function segPath(segs,dx){let d='';for(const [a,b] of segs)d+=`M${a.x+dx} ${a.y}L${b.x+dx} ${b.y}`;return d;}
+function drawBand(g,segs,w,color,sw,extra){const K=Math.ceil(8/w)+1;for(let k=-K;k<=K;k++)el('path',Object.assign({d:segPath(segs,k*w),fill:'none',stroke:color,'stroke-width':sw,'stroke-linecap':'round'},extra||{}),g);}
+function drawElems(g,A){
+  const ok=css('--ok'),warn=css('--warn'),ink=css('--ink');
+  if(A.L)el('line',{x1:BX,y1:0,x2:BX+BW,y2:0,stroke:warn,'stroke-width':.06},g);
+  else if(A.tG!==null)el('line',{x1:BX,y1:0,x2:BX+BW,y2:0,stroke:warn,'stroke-width':.06,'stroke-dasharray':'.3 .2'},g);
+  if(A.tQ!==null)for(let x=A.tQ/2-8*A.tau;x<7;x+=A.tau/2)el('line',{x1:x,y1:-BH,x2:x,y2:BH,stroke:ok,'stroke-width':.06,'stroke-dasharray':'.22 .14'},g);
+  if(A.tD!==null)for(let x=A.tD/2-8*A.tau;x<7;x+=A.tau/2)el('circle',{cx:x,cy:0,r:.13,fill:ink,stroke:css('--card'),'stroke-width':.04},g);
+}
+function tauArrow(g,tau,x0){const y=-BH+.22,nav=css('--mut');arrow(g,V(x0,y),V(x0+tau,y),nav,.05);label(g,V(x0+tau/2,y+.12),'τ',nav,.42);}
+const LEGEND='<span class="sw" style="background:var(--ok)"></span>Querachsen gestrichelt · <span class="sw" style="background:var(--warn)"></span>Längsachse durchgezogen, Schubspiegelachse gestrichelt · <span class="sw" style="background:var(--ink)"></span>Drehzentren';
+
+// ---------- I · Band-Labor ----------
+const bl={gens:{Q:false,L:false,D:false,S:false},motif:'F',pts:PTS(.5,.5,1.5,.5,.75,1.25),show:{elem:true,cell:true,hide:false},made:{}};
+const GENINFO={Q:['Q','Querspiegelung'],L:['L','Längsspiegelung'],D:['D','Halbdrehung'],S:['S','Schubspiegelung']};
+function viewBand(app){
+  app.innerHTML=`
+  <div class="card">
+    <div class="kick">Teil C · I Bandornamente – ein Motiv, wenige Abbildungen</div>
+    <p class="task">Erzeugen Sie aus dem Motiv Bandornamente der Typen 1 bis 7. Die Verschiebung T ist immer dabei. Schalten Sie weitere Abbildungen dazu.</p>
+    <div class="seg4 gen" id="gens"></div>
+    <div id="bd" style="margin-top:10px"></div>
+    <div class="badges" id="badges"></div>
+    <div id="notes"></div>
+  </div>
+  <div class="card">
+    <h2>Erzeugte Typen <span class="score" id="cnt"></span></h2>
+    <div class="badges" id="made"></div>
+  </div>
+  <div class="card">
+    <div class="row seg" id="motif"></div>
+    <label class="tg"><input type="checkbox" id="sh"> Ergebnis verdecken (erst vorhersagen, dann aufdecken)</label>
+    <label class="tg"><input type="checkbox" id="se"> Achsen und Drehzentren einzeichnen</label>
+    <label class="tg"><input type="checkbox" id="sc"> Grundfigur und Elementarverschiebung τ hervorheben</label>
+    <p class="hint">${LEGEND}</p>
+    <p class="hint" id="mh"></p>
+  </div>`;
+  const gens=app.querySelector('#gens');
+  for(const k in GENINFO){const b=document.createElement('button');b.innerHTML=`${GENINFO[k][0]}<small>${GENINFO[k][1]}</small>`;b.className=bl.gens[k]?'on':'';b.onclick=()=>{bl.gens[k]=!bl.gens[k];b.className=bl.gens[k]?'on':'';draw()};gens.appendChild(b);}
+  const mo=app.querySelector('#motif');
+  [['F','Motiv F'],['frei','Eigenes Motiv (Ecken ziehen)']].forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.className=bl.motif===k?'on':'';b.onclick=()=>{bl.motif=k;viewBand(app)};mo.appendChild(b);});
+  app.querySelector('#mh').textContent=bl.motif==='F'?'Der Buchstabe F hat selbst keine Symmetrie. Alle Symmetrien des Bandes kommen von den gewählten Abbildungen.':'Ziehen Sie die Ecken des Dreiecks. Was passiert, wenn das Motiv selbst symmetrisch ist?';
+  for(const [id,key] of [['sh','hide'],['se','elem'],['sc','cell']]){const c=app.querySelector('#'+id);c.checked=bl.show[key];c.onchange=()=>{bl.show[key]=c.checked;draw()};}
+  const {svg,g}=bandBoard(app.querySelector('#bd'));
+  let drag=null;
+  function draw(){
+    g.innerHTML='';strip(g);
+    const nav=css('--navy'),mag=css('--mag');
+    const keys=Object.keys(bl.gens).filter(k=>bl.gens[k]);
+    const motif=bl.motif==='F'?FMOTIF:chain(bl.pts,true);
+    const B=genBand(keys,motif),A=analyse(B),G=closure(keys.map(k=>GEN[k]),A.tau),K=Math.ceil(8/A.tau)+1;
+    for(let k=-K;k<=K;k++)for(const e of G){
+      const f=p=>V(isoApply(e,p).x+k*A.tau,isoApply(e,p).y),base=k===0&&bl.show.cell,col=base?mag:nav;
+      if(bl.motif==='frei')el('polygon',{points:ptsAttr(bl.pts.map(f)),fill:base?css('--magL'):css('--navyL'),stroke:col,'stroke-width':.07,'stroke-linejoin':'round'},g);
+      else el('path',{d:segPath(mapSegs(FMOTIF,f),0),fill:'none',stroke:col,'stroke-width':.15,'stroke-linecap':'round'},g);
+    }
+    if(bl.show.cell)tauArrow(g,A.tau,0);
+    if(bl.show.elem&&!bl.show.hide)drawElems(g,A);
+    if(bl.motif==='frei')bl.pts.forEach((p,i)=>handle(g,p,mag,'P'+i));
+    const chosen=['T'].concat(keys).join(', '),extra=['Q','L','D','S'].filter(k=>A.set[k]&&!bl.gens[k]);
+    const bd=app.querySelector('#badges'),nt=app.querySelector('#notes');
+    if(bl.show.hide){bd.innerHTML=`<span class="badge">Gewählt: ${chosen}</span><span class="badge m">Verdeckt – welche Symmetrien hat das Band insgesamt? Welcher Typ ist es?</span>`;nt.innerHTML='';}
+    else{
+      bd.innerHTML=`<span class="badge">Gewählt: ${chosen}</span><span class="badge ${extra.length?'m':''}">Das Band hat: ${setText(A.set)}</span><span class="badge g"><b>Typ ${A.type}</b></span>`;
+      const n=[];
+      if(bl.gens.Q&&bl.gens.L&&!bl.gens.D)n.push('<b>Q und L ⇒ D:</b> Quer- und Längsachse stehen senkrecht aufeinander. Ihre Verkettung ist eine Halbdrehung.');
+      if(A.set.L&&!bl.gens.S)n.push('<b>L ⇒ S:</b> Die Längsspiegelung, verkettet mit der Elementarverschiebung, ist eine („unechte“) Schubspiegelung.');
+      if(bl.gens.Q&&bl.gens.D&&!bl.gens.L&&!bl.gens.S)n.push('<b>Q und D ⇒ S:</b> Querachse und Halbdrehung zusammen ergeben eine Schubspiegelung an der Längsachse.');
+      if(bl.gens.S&&bl.gens.D&&!bl.gens.Q&&!bl.gens.L)n.push('<b>D und S ⇒ Q:</b> Halbdrehung und Schubspiegelung zusammen ergeben eine Querspiegelung.');
+      if(bl.gens.S&&bl.gens.Q&&!bl.gens.D&&!bl.gens.L)n.push('<b>Q und S ⇒ D:</b> Querspiegelung und Schubspiegelung zusammen ergeben eine Halbdrehung.');
+      if(bl.gens.L&&bl.gens.D&&!bl.gens.Q)n.push('<b>L und D ⇒ Q:</b> Längsspiegelung und Halbdrehung zusammen ergeben eine Querspiegelung.');
+      if(A.tau<W0-1e-9&&bl.motif==='F')n.push('<b>Kürzere Verschiebung:</b> Die gewählten Abbildungen ergeben zusammen eine Verschiebung um die halbe Länge. Die Elementarverschiebung τ wird kürzer.');
+      if(bl.motif==='frei'&&A.type!==analyse(genBand(keys)).type)n.push('<b>Das Motiv ist selbst symmetrisch.</b> Deshalb hat das Band mehr Symmetrien, als die gewählten Abbildungen erzeugen.');
+      nt.innerHTML=n.map(t=>`<p class="hint">${t}</p>`).join('');
+      bl.made[A.type]=true;
+    }
+    const made=app.querySelector('#made');made.innerHTML=[1,2,3,4,5,6,7].map(t=>`<span class="badge ${bl.made[t]?'g':'o'}">Typ ${t}${bl.made[t]?' · '+typLabel(t):''}</span>`).join('');
+    const c=Object.keys(bl.made).length;app.querySelector('#cnt').textContent=c===7?'– alle sieben':`(${c} von 7)`;
+  }
+  svg.addEventListener('pointerdown',e=>{const h=e.target.dataset&&e.target.dataset.h;if(h){drag=+h[1];svg.setPointerCapture(e.pointerId);e.preventDefault();}});
+  svg.addEventListener('pointermove',e=>{if(drag===null)return;const p=svgPoint(svg,e),q=V(Math.max(.25,Math.min(1.75,Math.round(p.x*4)/4)),Math.max(.25,Math.min(1.5,Math.round(p.y*4)/4)));
+    const P=bl.pts.slice();P[drag]=q;if(Math.abs(area2(P))<.12)return;bl.pts=P;draw();});
+  const end=()=>{drag=null};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+  draw();
+}
+
+// ---------- I · Band bestimmen ----------
+const POOLS={
+  buch:{name:'Buchstaben',items:['L','N','A','bp','D','bdpq','H','E'].map(s=>({name:s,mk:()=>letterBand(s),sw:.16}))},
+  f:{name:'Motiv F',items:[[],['D'],['Q'],['S'],['L'],['Q','D'],['Q','L']].map((k,i)=>({name:'F-Band '+(i+1),mk:()=>genBand(k),sw:.15}))},
+  muster:{name:'Muster',items:Object.keys(MUSTER).map(k=>({name:k,mk:()=>MUSTER[k],sw:.13}))}
+};
+const KIND={Q:'Querspiegelung',L:'Längsspiegelung',D:'Halbdrehung',S:'Schubspiegelung'};
+const bf={pool:'buch',i:0,mode:'Q',pos:0,shift:.5,last:null,found:{},pickT:null,checks:0,detail:false,solved:false,tau:false};
+let bscore=store.get('pw-band',{n:0,ok:0});
+function newBand(i){Object.assign(bf,{i,last:null,found:{},pickT:null,checks:0,detail:false,solved:false,pos:0});}
+function viewFinder(app,live){
+  const item=live?{name:'E E E',mk:()=>letterBand('E'),sw:.16}:POOLS[bf.pool].items[bf.i];
+  const B=item.mk(),A=analyse(B);
+  app.innerHTML=`
+  ${live?`<div class="card"><h2>Vorlesung 19 · Welche Symmetrien hat das Band … E E E E E …?</h2><p class="hint">Probieren Sie Abbildungen aus. Entscheiden Sie sich dann – und stimmen Sie mit der Hand ab.</p></div>`:
+  `<div class="card"><div class="kick">Teil C · I Bandornamente – welcher Typ ist das?</div><div class="seg3" id="pools"></div><p class="score" id="sc"></p></div>`}
+  <div class="card">
+    <p class="task" style="margin-bottom:4px">Welche Abbildungen bilden das Band auf sich selbst ab? Das Band geht nach beiden Seiten unendlich weiter.</p>
+    <div id="bd"></div>
+    <div class="seg4" style="margin-top:10px" id="modes"></div>
+    <div id="ctl"></div>
+    <div class="row" style="margin-top:8px"><button class="primary" id="run">Abbildung ausführen</button><label class="tg" style="margin-left:6px"><input type="checkbox" id="tau"> Hilfe: τ zeigen</label></div>
+    <div id="res"></div>
+    <div class="badges" id="found"></div>
+  </div>
+  <div class="card">
+    <h2>${live?'Ihre Antwort':'Welcher Typ ist es?'}</h2>
+    <div class="typ" id="typ"></div>
+    ${live?'':`<div class="row" style="margin-top:10px"><button class="primary" id="chk" disabled>Prüfen</button><button id="nx">Neue Aufgabe</button></div>`}
+    <div id="fb"></div>
+  </div>`;
+  if(!live){const ps=app.querySelector('#pools');for(const k in POOLS){const b=document.createElement('button');b.textContent=POOLS[k].name;b.className=bf.pool===k?'on':'';b.onclick=()=>{bf.pool=k;newBand(0);viewFinder(app)};ps.appendChild(b);}
+    app.querySelector('#sc').textContent=bscore.n?`Bisher: ${bscore.ok} von ${bscore.n} im ersten Versuch richtig`:'Ihr Fortschritt wird nur in diesem Browser gespeichert.';
+    app.querySelector('#nx').onclick=()=>{const n=POOLS[bf.pool].items.length;newBand((bf.i+1+Math.floor(Math.random()*(n-1)))%n);viewFinder(app)};}
+  const modes=app.querySelector('#modes');
+  for(const k in KIND){const b=document.createElement('button');b.innerHTML=`<b>${k}</b>`;b.title=KIND[k];b.className=bf.mode===k?'on':'';b.onclick=()=>{bf.mode=k;bf.last=null;viewFinder(app,live)};modes.appendChild(b);}
+  const ctl=app.querySelector('#ctl');
+  if(bf.mode==='Q')ctl.innerHTML=`<p class="hint" style="margin-top:8px"><b>Querspiegelung:</b> Tippen oder ziehen Sie im Bild, um die Querachse zu verschieben.</p>`;
+  if(bf.mode==='D')ctl.innerHTML=`<p class="hint" style="margin-top:8px"><b>Halbdrehung (180°):</b> Tippen oder ziehen Sie im Bild, um das Drehzentrum auf der Mittellinie zu verschieben.</p>`;
+  if(bf.mode==='L')ctl.innerHTML=`<p class="hint" style="margin-top:8px"><b>Längsspiegelung:</b> Die Achse ist die Mittellinie des Bandes.</p>`;
+  if(bf.mode==='S'){ctl.innerHTML=`<p class="hint" style="margin-top:8px"><b>Schubspiegelung:</b> an der Mittellinie spiegeln und verschieben – um wie viel der Elementarverschiebung τ?</p><div class="seg" id="sf"><button data-s=".5">um ½ τ (halbe)</button><button data-s="1">um τ (ganze)</button></div>`;
+    ctl.querySelectorAll('#sf button').forEach(b=>{b.className=+b.dataset.s===bf.shift?'on':'';b.onclick=()=>{bf.shift=+b.dataset.s;bf.last=null;viewFinder(app,live)};});}
+  const tc=app.querySelector('#tau');tc.checked=bf.tau;tc.onchange=()=>{bf.tau=tc.checked;draw()};
+  const {svg,g}=bandBoard(app.querySelector('#bd'));
+  const cur=()=>bf.mode==='Q'?iso(-1,1,2*bf.pos):bf.mode==='D'?iso(-1,-1,2*bf.pos):bf.mode==='L'?iso(1,-1,0):iso(1,-1,bf.shift*A.tau);
+  function draw(){
+    g.innerHTML='';strip(g);const nav=css('--navy'),mag=css('--mag'),ok=css('--ok');
+    drawBand(g,B.segs,B.w,nav,item.sw);
+    if(bf.solved)drawElems(g,A);
+    if(bf.last){const e=bf.last.g;drawBand(g,mapSegs(B.segs,p=>isoApply(e,p)),B.w,bf.last.ok?ok:mag,item.sw*.55,{'stroke-dasharray':bf.last.ok?'none':'.18 .14'});}
+    if(bf.tau||bf.mode==='S')tauArrow(g,A.tau,-A.tau/2);
+    if(!bf.solved){
+      if(bf.mode==='Q')el('line',{x1:bf.pos,y1:-BH,x2:bf.pos,y2:BH,stroke:mag,'stroke-width':.08,'stroke-dasharray':'.3 .15'},g);
+      if(bf.mode==='D'){el('circle',{cx:bf.pos,cy:0,r:.2,fill:mag,stroke:'#fff','stroke-width':.06},g);el('path',{d:`M${bf.pos+.55} 0A.55 .55 0 0 1 ${bf.pos-.55} 0`,fill:'none',stroke:mag,'stroke-width':.07},g);}
+      if(bf.mode==='L'||bf.mode==='S')el('line',{x1:BX,y1:0,x2:BX+BW,y2:0,stroke:mag,'stroke-width':.07,'stroke-dasharray':bf.mode==='S'?'.3 .2':'none'},g);
+    }
+    app.querySelector('#found').innerHTML='<span class="badge">T (immer)</span>'+['Q','L','D','S'].filter(k=>bf.found[k]).map(k=>`<span class="badge g"><b>${k}</b> · ${KIND[k]}</span>`).join('');
+  }
+  let drag=false;
+  const setPos=e=>{bf.pos=Math.max(-5,Math.min(5,Math.round(svgPoint(svg,e).x*4)/4));bf.last=null;app.querySelector('#res').innerHTML='';draw();};
+  svg.addEventListener('pointerdown',e=>{if(bf.solved||(bf.mode!=='Q'&&bf.mode!=='D'))return;drag=true;svg.setPointerCapture(e.pointerId);setPos(e);});
+  svg.addEventListener('pointermove',e=>{if(drag)setPos(e);});
+  const end=()=>{drag=false};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+  app.querySelector('#run').onclick=()=>{
+    const e=cur(),ok=isSym(B,e);bf.last={g:e,ok};const res=app.querySelector('#res');
+    if(!ok)res.innerHTML=`<div class="fb no"><b>Deckt sich nicht.</b> Das Bild (gestrichelt) liegt nicht genau auf dem Band.${bf.mode==='Q'?' Verschieben Sie die Achse – oder gibt es keine?':bf.mode==='D'?' Verschieben Sie das Zentrum – oder gibt es keines?':''}</div>`;
+    else{bf.found[bf.mode]=true;
+      const unecht=bf.mode==='S'&&A.L;
+      res.innerHTML=`<div class="fb ok"><b>Deckt sich: ${KIND[bf.mode]} (${bf.mode}).</b>${unecht?'<p>Das ist die Längsspiegelung, verkettet mit der Verschiebung τ – eine „unechte“ Schubspiegelung. Sie zählt mit: L ⇒ S.</p>':''}</div>`;}
+    draw();
+  };
+  const typ=app.querySelector('#typ'),fbx=app.querySelector('#fb');
+  if(live){
+    [['1','nur T'],['2','T, Q'],['3','T, L, S'],['4','T, Q, L, D, S']].forEach(([n,t])=>{const b=document.createElement('button');b.innerHTML=`<b>${n}</b> · ${t}`;b.onclick=()=>{
+      typ.querySelectorAll('button').forEach(x=>x.disabled=true);b.className='onb';
+      fbx.innerHTML=`<div class="fb ${n==='3'?'ok':'no'}"><div class="fingers">Ihre Zahl</div><div class="big">${n}</div><div class="fingers">Hand hoch über den Kopf mit <b>${n} ${n==='1'?'Finger':'Fingern'}</b></div><div class="row" style="margin-top:8px"><button id="rv">Lösung zeigen (nach der Abstimmung)</button></div><div id="ex"></div></div>`;
+      fbx.querySelector('#rv').onclick=()=>{bf.solved=true;bf.last=null;draw();fbx.querySelector('#ex').innerHTML=`<p>Richtig ist <b>3: T, L, S</b>. Das E hat eine waagerechte Symmetrieachse, sie liegt auf der Mittellinie des Bandes (L). Mit L gibt es auch die „unechte“ Schubspiegelung (S). Eine Querachse oder ein Drehzentrum gibt es nicht: Das E ist links und rechts verschieden.</p>`;fbx.querySelector('#rv').remove();};
+    };typ.appendChild(b);});
+  }else{
+    for(let t=1;t<=7;t++){const b=document.createElement('button');b.innerHTML=`<b>Typ ${t}</b> · ${typLabel(t)}`;b.className=bf.pickT===t?'onb':'';b.onclick=()=>{if(bf.solved)return;bf.pickT=t;bf.detail=false;typ.querySelectorAll('button').forEach(x=>x.className='');b.className='onb';app.querySelector('#chk').disabled=false;fbx.innerHTML='';};typ.appendChild(b);}
+    const chk=app.querySelector('#chk');chk.disabled=!bf.pickT||bf.solved;
+    chk.onclick=()=>{
+      if(!bf.pickT||bf.solved)return;bf.checks++;const ok=bf.pickT===A.type;
+      if(bf.checks===1){bscore.n++;if(ok)bscore.ok++;store.set('pw-band',bscore);app.querySelector('#sc').textContent=`Bisher: ${bscore.ok} von ${bscore.n} im ersten Versuch richtig`;}
+      if(ok){bf.solved=true;bf.last=null;chk.disabled=true;draw();
+        const why=[];if(A.set.L)why.push('L ⇒ S: Mit der Längsachse gibt es auch die „unechte“ Schubspiegelung.');if(A.set.Q&&A.set.L)why.push('Q und L ⇒ D.');if(A.type===6)why.push('Q und D ⇒ S: Die Drehzentren liegen zwischen den Querachsen.');
+        fbx.innerHTML=`<div class="fb ok"><b>Passt: Typ ${A.type} mit ${typLabel(A.type)}.</b><p>Achsen und Drehzentren sind jetzt eingezeichnet. ${why.join(' ')}</p><p class="hint">${LEGEND}</p></div>`;}
+      else{
+        const mine=SETS[bf.pickT],real=SETS[A.type],zu=[...mine].filter(k=>!real.includes(k)),fe=[...real].filter(k=>!mine.includes(k));
+        fbx.innerHTML=`<div class="fb no"><b>Passt noch nicht.</b><div class="row" style="margin-top:8px"><button id="gen">Genauer</button></div><div id="gx"></div></div>`;
+        fbx.querySelector('#gen').onclick=()=>{fbx.querySelector('#gx').innerHTML=(zu.length?`<p>In Ihrem Typ steckt ${zu.map(k=>'<b>'+k+'</b>').join(', ')} – probieren Sie diese Abbildung am Band aus.</p>`:'')+(fe.length?`<p>Das Band hat noch ${fe.length===1?'eine weitere Symmetrieart':fe.length+' weitere Symmetriearten'}, die in Ihrem Typ fehl${fe.length===1?'t':'en'}.</p>`:'');fbx.querySelector('#gen').remove();};}
+    };
+  }
+  draw();
+}
+
+// ---------- II · Ecken-Labor ----------
+const NAMES={3:'Dreieck',4:'Quadrat',5:'Fünfeck',6:'Sechseck',8:'Achteck',10:'Zehneck',12:'Zwölfeck'};
+const ek={seq:[],hide:false,ang:true,view:null,found:store.get('pw-parkette',[]),fb:'',done:false};
+const frac=seq=>seq.reduce((s,n)=>s+(n-2)/n,0); // in Vielfachen von 180°
+function viewEcken(app){
+  app.innerHTML=`
+  <div class="card">
+    <div class="kick b">Teil C · II Parkettierungen – was passt an eine Ecke?</div>
+    <p class="task">Legen Sie regelmäßige Vielecke mit gleicher Kantenlänge um einen Punkt. Wann schließt sich die Ecke – und lässt sich das Muster zu einem Parkett fortsetzen?</p>
+    <div class="polys" id="polys"></div>
+    <div id="bd" style="margin-top:10px"></div>
+    <div class="badges" id="badges"></div>
+    <div class="row" style="margin-top:10px"><button class="primary" id="chk">Prüfen</button><button id="undo">Letztes entfernen</button><button id="rst">Neu beginnen</button></div>
+    <div id="fb"></div>
+  </div>
+  <div class="card">
+    <h2>Gefundene Parkettierungen <span class="score" id="cnt"></span></h2>
+    <p class="hint">regulär: nur eine Sorte Vieleck · semiregulär: verschiedene Vielecke, an jeder Ecke dieselbe Reihenfolge</p>
+    <div class="badges" id="list"></div>
+    <div class="row" style="margin-top:10px"><button id="fin">Fertig – ich finde keine weitere</button><button id="clr">Liste leeren</button></div>
+    <div id="sum"></div>
+  </div>
+  <div class="card">
+    <label class="tg"><input type="checkbox" id="sa"> Innenwinkel anzeigen</label>
+    <label class="tg"><input type="checkbox" id="sh"> Winkelsumme verdecken (erst rechnen, dann prüfen)</label>
+  </div>`;
+  const ps=app.querySelector('#polys');
+  for(const n of [3,4,5,6,8,10,12]){const b=document.createElement('button');b.innerHTML=`<span class="sw" style="background:var(--p${n})"></span>${NAMES[n]}`;b.onclick=()=>{if(frac(ek.seq)>=2-1e-9){ek.fb=`<div class="fb no">Die Ecke ist schon voll. Entfernen Sie erst ein Vieleck.</div>`;}else{ek.seq.push(n);ek.fb='';}ek.view=null;draw()};ps.appendChild(b);}
+  for(const [id,key] of [['sa','ang'],['sh','hide']]){const c=app.querySelector('#'+id);c.checked=ek[key];c.onchange=()=>{ek[key]=c.checked;draw()};}
+  const R=4.7,{svg,g}=board(app.querySelector('#bd'),-R,-R,2*R,2*R);
+  function drawTiling(id){
+    const s=/12/.test(id)?.62:id==='4.8.8'?.8:.95,T=tiling(id),v0=T.polys[0].pts[0],N=Math.ceil(R/s/Math.min(len(T.a),len(T.b)))+2;
+    for(const p of patch(id,N)){const P=p.pts.map(q=>mul(sub(q,v0),s));if(P.every(q=>Math.abs(q.x)>R+1||Math.abs(q.y)>R+1))continue;
+      el('polygon',{points:ptsAttr(P),fill:css('--p'+p.n),stroke:css('--ink'),'stroke-width':.035,'stroke-linejoin':'round'},g);}
+    el('circle',{cx:0,cy:0,r:.16,fill:css('--mag'),stroke:'#fff','stroke-width':.05},g);
+  }
+  function draw(){
+    g.innerHTML='';const ink=css('--ink'),f=frac(ek.seq),sum=f*180,full=Math.abs(f-2)<1e-9;
+    if(ek.view)drawTiling(ek.view);
+    else{
+      const mx=Math.max(3,...ek.seq),sc=mx<=6?1.9:mx<=8?1.45:1.12,gz=el('g',{transform:`scale(${sc})`},g);
+      let th=rad(90),acc=0;
+      ek.seq.forEach(n=>{const P=[V(0,0)];let c=V(0,0),a=th;for(let k=0;k<n-1;k++){c=add(c,U(a));P.push(c);a+=2*Math.PI/n;}
+        acc+=(n-2)/n;const over=acc>2+1e-9;
+        el('polygon',{points:ptsAttr(P),fill:over?css('--warnL'):css('--p'+n),'fill-opacity':over?.75:.9,stroke:over?css('--warn'):ink,'stroke-width':.045,'stroke-dasharray':over?'.15 .1':'none','stroke-linejoin':'round'},gz);
+        if(ek.ang){const m=add(V(0,0),mul(U(th+rad(inner(n))/2),.95));label(gz,V(m.x,m.y-.13),fmt(inner(n))+'°',ink,.3);}
+        th+=rad(inner(n));});
+      if(ek.seq.length&&f<2-1e-9){const a0=rad(90)+f*Math.PI,a1=rad(90)+2*Math.PI,r=1.1,p0=mul(U(a0),r),p1=mul(U(a1),r);
+        el('path',{d:`M${p0.x} ${p0.y}A${r} ${r} 0 ${(a1-a0)>Math.PI?1:0} 1 ${p1.x} ${p1.y}`,fill:'none',stroke:css('--mag'),'stroke-width':.06,'stroke-dasharray':'.15 .12'},gz);
+        const m=mul(U((a0+a1)/2),1.5);label(gz,V(m.x,m.y-.15),'?',css('--mag'),.45);}
+      el('circle',{cx:0,cy:0,r:.13,fill:css('--mag'),stroke:'#fff','stroke-width':.05},gz);
+    }
+    const bd=app.querySelector('#badges');
+    bd.innerHTML=ek.seq.length?`<span class="badge">Bezeichnung: ${ek.seq.join('.')}</span><span class="badge">Eckenordnung ${ek.seq.length}</span>`+(ek.hide?'<span class="badge m">Winkelsumme verdeckt</span>':`<span class="badge ${full?'g':sum>360?'m':''}">Winkelsumme ${fmt(sum)}°</span>`):'<span class="hint">Noch kein Vieleck gelegt.</span>';
+    app.querySelector('#fb').innerHTML=ek.fb;
+    const go=app.querySelector('#go');if(go)go.onclick=cont;
+    const bk=app.querySelector('#back');if(bk)bk.onclick=()=>{ek.view=null;ek.fb='';draw()};
+    const all=REGULAR.concat(SEMI),li=app.querySelector('#list');
+    li.innerHTML=ek.found.length?all.filter(i=>ek.found.includes(i)).map(i=>`<button class="badge ${REGULAR.includes(i)?'':'m'}" data-i="${i}">${i} · ${REGULAR.includes(i)?'regulär':'semiregulär'}</button>`).join(''):'<span class="hint">Noch keine.</span>';
+    li.querySelectorAll('button').forEach(b=>b.onclick=()=>{ek.seq=b.dataset.i.split('.').map(Number);ek.view=b.dataset.i;ek.fb=`<div class="fb ok"><b>${b.dataset.i}</b> – ${REGULAR.includes(b.dataset.i)?'reguläre':'semireguläre'} Parkettierung. <div class="row" style="margin-top:8px"><button id="back">Zurück zur Ecke</button></div></div>`;draw();window.scrollTo(0,0)});
+    app.querySelector('#cnt').textContent=`(${ek.found.length})`;
+  }
+  function cont(){
+    const id=canon(ek.seq);
+    if(tiling(id)){const neu=!ek.found.includes(id);if(neu){ek.found.push(id);store.set('pw-parkette',ek.found);}ek.view=id;
+      ek.fb=`<div class="fb ok"><b>Ja: Parkettierung ${id}.</b><p>${REGULAR.includes(id)?'Alle Vielecke sind kongruent: eine <b>reguläre</b> Parkettierung.':'Verschiedene Vielecke, an jeder Ecke dieselbe Reihenfolge: eine <b>semireguläre</b> Parkettierung.'}${id!==ek.seq.join('.')?` Ihre Reihenfolge ${ek.seq.join('.')} beschreibt dieselbe Ecke, nur von einem anderen Vieleck aus gelesen.`:''}${neu?'':' Die hatten Sie schon.'}</p><div class="row" style="margin-top:8px"><button id="back">Zurück zur Ecke</button></div></div>`;}
+    else{let why='Legen Sie in Gedanken weiter: An einer Nachbarecke entsteht zwangsläufig eine andere Reihenfolge oder eine Lücke.';
+      if(id==='5.5.10')why='Um ein Fünfeck herum müssten sich Fünfeck und Zehneck als Nachbarn abwechseln. Bei fünf Seiten geht das nicht auf.';
+      if(id==='3.3.6.6'||id==='3.4.4.6')why+=' Tipp: Dieselben Vielecke in anderer Reihenfolge.';
+      if(id==='3.3.4.12'||id==='3.4.3.12')why='Um das Dreieck herum müssten sich die Nachbarn regelmäßig abwechseln. Bei drei Seiten geht das nicht auf.';
+      ek.fb=`<div class="fb no"><b>Nein: ${ek.seq.join('.')} lässt sich nicht fortsetzen.</b><p>Die Vollwinkelbedingung ist erfüllt. Trotzdem gibt es kein Parkett, bei dem an jeder Ecke diese Reihenfolge vorkommt. ${why}</p></div>`;}
+    draw();
+  }
+  app.querySelector('#chk').onclick=()=>{
+    const f=frac(ek.seq),sum=f*180;ek.view=null;
+    if(!ek.seq.length)ek.fb=`<div class="fb no">Legen Sie zuerst Vielecke um den Punkt.</div>`;
+    else if(f<2-1e-9)ek.fb=`<div class="fb no"><b>Die Ecke ist noch offen.</b> Es bleibt eine Lücke von ${fmt(360-sum)}°.${[3,4,5,6,8,10,12].some(n=>Math.abs(inner(n)-(360-sum))<1e-6)?'':' Kein regelmäßiges Vieleck aus der Auswahl füllt sie allein.'}</div>`;
+    else if(f>2+1e-9)ek.fb=`<div class="fb no"><b>Zu viel.</b> Die Vielecke überlappen sich um ${fmt(sum-360)}°.</div>`;
+    else ek.fb=`<div class="fb ok"><b>Die Ecke schließt sich: ${ek.seq.map(n=>fmt(inner(n))+'°').join(' + ')} = 360°.</b><p>Die Vollwinkelbedingung ist erfüllt, Eckenordnung ${ek.seq.length}. Lässt sich das Muster so fortsetzen, dass an jeder Ecke dieselbe Reihenfolge entsteht? Erst überlegen.</p><div class="row" style="margin-top:8px"><button class="primary" id="go">Fortsetzen</button></div></div>`;
+    draw();
+  };
+  app.querySelector('#undo').onclick=()=>{ek.seq.pop();ek.view=null;ek.fb='';draw()};
+  app.querySelector('#rst').onclick=()=>{ek.seq=[];ek.view=null;ek.fb='';draw()};
+  app.querySelector('#clr').onclick=()=>{ek.found=[];store.set('pw-parkette',[]);app.querySelector('#sum').innerHTML='';draw()};
+  app.querySelector('#fin').onclick=()=>{
+    const r=REGULAR.filter(i=>ek.found.includes(i)).length,s=SEMI.filter(i=>ek.found.includes(i)).length,miss=REGULAR.concat(SEMI).filter(i=>!ek.found.includes(i)),sm=app.querySelector('#sum');
+    sm.innerHTML=`<div class="fb ${miss.length?'no':'ok'}"><b>${miss.length?`Sie haben ${r} von 3 regulären und ${s} von 8 semiregulären Parkettierungen gefunden.`:'Vollständig: alle 3 regulären und alle 8 semiregulären Parkettierungen.'}</b>
+      ${miss.length?`<p>Strategie: Zerlegen Sie 360° in 3, 4, 5 oder 6 Summanden, die Innenwinkel regelmäßiger Vielecke sind. Prüfen Sie dann die Reihenfolge.</p><div class="row" style="margin-top:8px"><button id="sm">Fehlende nennen</button></div><div id="mx"></div>`:''}</div>`;
+    const b=sm.querySelector('#sm');if(b)b.onclick=()=>{sm.querySelector('#mx').innerHTML=`<p>Es fehlen: ${miss.join(' · ')}</p>`;b.remove();};
+  };
+  draw();
+}
+
+// ---------- II · Dreieck und Viereck ----------
+const dv={kind:'viereck',P:{dreieck:PTS(-1.5,-1,2,-1,.5,1.5),viereck:PTS(-1.5,-1,1.5,-1.5,2,1,-.5,1.5)},step:1,show:{ang:true,mid:false,vec:false}};
+const STEPS=['Ausgangsfigur','Halbdrehung um eine Seitenmitte','weiter zum Band','weiter zum Parkett'];
+const WCOL=['--p3','--p4','--p6','--p8'],GREEK=['α','β','γ','δ'];
+function wedge(g,P,i,s,r,col){const n=P.length,p=P[i],A=sub(P[(i+n-1)%n],p),B=sub(P[(i+1)%n],p);let a0=Math.atan2(B.y,B.x),a1=Math.atan2(A.y,A.x);if(s<0){const t=a0;a0=a1;a1=t;}
+  const d=mod(a1-a0,2*Math.PI),q0=add(p,mul(U(a0),r)),q1=add(p,mul(U(a0+d),r));
+  el('path',{d:`M${p.x} ${p.y}L${q0.x} ${q0.y}A${r} ${r} 0 ${d>Math.PI?1:0} 1 ${q1.x} ${q1.y}Z`,fill:col,stroke:'none'},g);return a0+d/2;}
+function viewVieleck(app){
+  app.innerHTML=`
+  <div class="card">
+    <div class="kick b">Teil C · II Parkettierungen – jedes Dreieck, jedes Viereck</div>
+    <div class="row seg" id="kinds"></div>
+    <p class="task" style="margin-top:10px">Ziehen Sie die Ecken. Lässt sich mit <i>jedem</i> ${dv.kind==='dreieck'?'Dreieck':'Viereck'} die Ebene parkettieren?</p>
+    <div id="bd"></div>
+    <div class="row" style="margin-top:10px"><span style="min-width:150px;font-size:14px">Schritt <b id="sv"></b></span><input type="range" id="st" min="1" max="4" step="1"></div>
+    <div class="badges" id="badges"></div>
+  </div>
+  <div class="card">
+    <label class="tg"><input type="checkbox" id="sa"> Winkel färben</label>
+    <label class="tg"><input type="checkbox" id="sm"> Seitenmitten zeigen (Drehzentren)</label>
+    <label class="tg"><input type="checkbox" id="sx"> Verschiebungen τ₁ und τ₂ zeigen</label>
+    <details style="margin-top:8px"><summary>Warum geht das immer? Begründung aufdecken</summary>
+      <p class="hint">${dv.kind==='dreieck'?'Das Dreieck und sein Bild bei der Halbdrehung um eine Seitenmitte bilden zusammen ein Parallelogramm, und Parallelogramme parkettieren. An jeder Ecke kommt jeder Winkel zweimal vor: 2 · (α + β + γ) = 360°.':'Das Viereck wird fortgesetzt um 180° um seine Seitenmitten gedreht. An jeder Ecke treffen die vier verschiedenen Winkel zusammen: α + β + γ + δ = 360°. Das gilt auch für nicht konvexe Vierecke.'}</p>
+      <p class="hint">Die Halbdrehung ist eine Punktspiegelung. Zwei Punktspiegelungen an verschiedenen Zentren Z₁ und Z₂ ergeben eine Verschiebung um 2 · Z₁Z₂. Deshalb wiederholt sich das Parkett durch Verschiebung in zwei Richtungen.</p>
+    </details>
+  </div>`;
+  const ks=app.querySelector('#kinds');[['dreieck','Dreieck'],['viereck','Viereck']].forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.className=dv.kind===k?'onb':'';b.onclick=()=>{dv.kind=k;viewVieleck(app)};ks.appendChild(b);});
+  for(const [id,key] of [['sa','ang'],['sm','mid'],['sx','vec']]){const c=app.querySelector('#'+id);c.checked=dv.show[key];c.onchange=()=>{dv.show[key]=c.checked;draw()};}
+  const st=app.querySelector('#st');st.value=dv.step;st.oninput=()=>{dv.step=+st.value;draw()};
+  const R=7,{svg,g}=board(app.querySelector('#bd'),-R,-R,2*R,2*R);
+  let drag=null;
+  function draw(){
+    g.innerHTML='';const P=dv.P[dv.kind],n=P.length,D=tileData(P),s=Math.sign(area2(P)),nav=css('--navy'),mag=css('--mag'),ink=css('--ink');
+    const minE=Math.min(...P.map((p,i)=>len(sub(P[(i+1)%n],p)))),r=Math.min(.55,.35*minE);
+    const N=dv.step<3?0:Math.min(9,Math.ceil(R/Math.max(.8,Math.min(len(D.t1),len(D.t2))))+2),tiles=[];
+    for(let m=-N;m<=N;m++)for(let k=(dv.step<4?0:-N);k<=(dv.step<4?0:N);k++){const t=add(mul(D.t1,m),mul(D.t2,k));
+      tiles.push({pts:P.map(p=>add(p,t)),rot:false,base:m===0&&k===0});if(dv.step>1)tiles.push({pts:D.P2.map(p=>add(p,t)),rot:true});}
+    const vis=tiles.filter(T=>T.pts.some(q=>Math.abs(q.x)<R+.5&&Math.abs(q.y)<R+.5));
+    for(const T of vis){el('polygon',{points:ptsAttr(T.pts),fill:T.rot?css('--magL'):css('--navyL'),stroke:T.rot?mag:nav,'stroke-width':T.base?.11:.05,'stroke-linejoin':'round'},g);
+      if(dv.show.ang)T.pts.forEach((_,i)=>wedge(g,T.pts,i,s,r,css(WCOL[i])));}
+    if(dv.show.ang)for(const T of vis)el('polygon',{points:ptsAttr(T.pts),fill:'none',stroke:T.rot?mag:nav,'stroke-width':T.base?.11:.05,'stroke-linejoin':'round'},g);
+    if(dv.show.mid){const seen=new Set();for(const T of vis)T.pts.forEach((p,i)=>{const M=mul(add(p,T.pts[(i+1)%n]),.5),k=Math.round(M.x*100)+','+Math.round(M.y*100);if(!seen.has(k)){seen.add(k);el('circle',{cx:M.x,cy:M.y,r:.09,fill:ink},g);}});}
+    if(dv.step>1){el('circle',{cx:D.M.x,cy:D.M.y,r:.16,fill:mag,stroke:'#fff','stroke-width':.05},g);}
+    if(dv.show.vec&&dv.step>2){arrow(g,P[0],add(P[0],D.t1),ink,.08);const m1=add(P[0],mul(D.t1,.5));label(g,V(m1.x+.3,m1.y+.2),'τ₁',ink,.5);
+      if(dv.step>3){arrow(g,P[1],add(P[1],D.t2),ink,.08);const m2=add(P[1],mul(D.t2,.5));label(g,V(m2.x+.3,m2.y+.2),'τ₂',ink,.5);}}
+    P.forEach((p,i)=>{handle(g,p,nav,'P'+i,.22);});
+    const an=angles(P);
+    app.querySelector('#sv').textContent=`${dv.step}: ${STEPS[dv.step-1]}`;
+    app.querySelector('#badges').innerHTML=an.map((a,i)=>`<span class="badge"><span class="sw" style="background:var(${WCOL[i]})"></span>${GREEK[i]} = ${fmt(a)}°</span>`).join('')+
+      `<span class="badge g">${n===3?'2 · (α + β + γ) = 2 · 180° = 360°':'α + β + γ + δ = 360°'}</span>`+(n===4&&an.some(a=>a>180)?'<span class="badge m">nicht konvex</span>':'');
+  }
+  svg.addEventListener('pointerdown',e=>{const h=e.target.dataset&&e.target.dataset.h;if(h){drag=+h[1];svg.setPointerCapture(e.pointerId);e.preventDefault();}});
+  svg.addEventListener('pointermove',e=>{if(drag===null)return;const p=svgPoint(svg,e),q=V(Math.max(-4,Math.min(4,Math.round(p.x*2)/2)),Math.max(-4,Math.min(4,Math.round(p.y*2)/2)));
+    const P=dv.P[dv.kind].slice();P[drag]=q;if(!validPoly(P))return;dv.P[dv.kind]=P;draw();});
+  const end=()=>{drag=null};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+  draw();
+}
+
+// ---------- Startseite ----------
+function viewHome(app){
+  app.innerHTML=`
+  <div class="card part a">
+    <div class="kick">Teil C · I Bandornamente</div>
+    <h2>Verschiebung in einer Richtung</h2>
+    <p class="hint">Eine Grundfigur wiederholt sich nach beiden Seiten unendlich oft. Leitfrage: <b>Welche Symmetrien kommen zur Verschiebung dazu?</b> Daraus ergeben sich genau sieben Typen.</p>
+    <div class="row" style="margin-top:10px"><button class="on" onclick="location.hash='band'">Band-Labor</button><button onclick="location.hash='bestimmen'">Band bestimmen</button></div>
+  </div>
+  <div class="card bridge">
+    <b>Brücke:</b> Was beim Band in einer Richtung passiert, passiert beim Parkett in zwei Richtungen. Die Abbildungen sind dieselben wie in Teil A und B – zum Nachschlagen: <a href="https://docschwob.github.io/symmetrie-werkstatt/">Symmetrie-Werkstatt</a>.
+  </div>
+  <div class="card part b">
+    <div class="kick b">Teil C · II Parkettierungen</div>
+    <h2>Verschiebungen in zwei Richtungen</h2>
+    <p class="hint">Die Ebene wird lückenlos und überlappungsfrei bedeckt, Kante an Kante. Leitfragen: <b>Was passt an eine Ecke? Und warum parkettiert jedes Dreieck und jedes Viereck?</b></p>
+    <div class="row" style="margin-top:10px"><button class="onb" onclick="location.hash='ecken'">Ecken-Labor</button><button onclick="location.hash='vieleck'">Dreieck &amp; Viereck</button></div>
+  </div>`;
+}
+
+// ---------- Routing ----------
+function route(){
+  const h=(location.hash||'#start').slice(1), app=document.getElementById('app');
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===h));
+  document.getElementById('nav').style.display=h.startsWith('live')?'none':'flex';
+  if(h==='band')viewBand(app);
+  else if(h==='bestimmen')viewFinder(app);
+  else if(h==='ecken')viewEcken(app);
+  else if(h==='vieleck')viewVieleck(app);
+  else if(h==='live-v19'){newBand(0);bf.mode='Q';viewFinder(app,'v19');}
+  else viewHome(app);
+  window.scrollTo(0,0);
+}
+if(typeof document!=='undefined'){
+  document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.v});
+  const pb=document.getElementById('presBtn');pb.onclick=()=>{document.body.classList.toggle('pres');pb.classList.toggle('on')};
+  window.addEventListener('hashchange',route);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',route);
+  route();
+}
+</script>
+</body>
+</html>
