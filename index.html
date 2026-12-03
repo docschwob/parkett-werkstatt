@@ -616,11 +616,12 @@ function viewHome(app){
 // ---------- Routing ----------
 function route(){
   const h=(location.hash||'#start').slice(1), app=document.getElementById('app');
-  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===h||(h==='band-stapeln'&&b.dataset.v==='band')));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===h||(h==='band-stapeln'&&b.dataset.v==='band')||(h==='bestimmen-buchstaben'&&b.dataset.v==='bestimmen')));
   document.getElementById('nav').style.display=h.startsWith('live')?'none':'flex';
   if(h==='band')viewBand(app);
   else if(h==='band-stapeln'){bl.stack.on=true;viewBand(app);setTimeout(()=>{const c=document.getElementById('stkc');if(c)c.scrollIntoView({block:'start'});},50);}
   else if(h==='bestimmen')viewFinder(app);
+  else if(h==='bestimmen-buchstaben'){if(bf.pool!=='buch'){bf.pool='buch';newBand(0);}viewFinder(app);}
   else if(h==='ecken')viewEcken(app);
   else if(h==='vieleck')viewVieleck(app);
   else if(h==='live-v19'){newBand(0);bf.mode='Q';viewFinder(app,'v19');}
