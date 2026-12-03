@@ -241,7 +241,7 @@ function tauArrow(g,tau,x0){const y=-BH+.22,nav=css('--mut');arrow(g,V(x0,y),V(x
 const LEGEND='<span class="sw" style="background:var(--ok)"></span>Querachsen gestrichelt · <span class="sw" style="background:var(--warn)"></span>Längsachse durchgezogen, Schubspiegelachse gestrichelt · <span class="sw" style="background:var(--ink)"></span>Drehzentren';
 
 // ---------- I · Band-Labor ----------
-const bl={gens:{Q:false,L:false,D:false,S:false},motif:'F',pts:PTS(.5,.5,1.5,.5,.75,1.25),show:{elem:true,cell:true,hide:false},made:{}};
+const bl={gens:{Q:false,L:false,D:false,S:false},motif:'F',pts:PTS(.5,.5,1.5,.5,.75,1.25),show:{elem:true,cell:true,hide:false},made:{},stack:{on:false,s:0}};
 const GENINFO={Q:['Q','Querspiegelung'],L:['L','Längsspiegelung'],D:['D','Halbdrehung'],S:['S','Schubspiegelung']};
 function viewBand(app){
   app.innerHTML=`
@@ -264,6 +264,16 @@ function viewBand(app){
     <label class="tg"><input type="checkbox" id="sc"> Grundfigur und Elementarverschiebung τ hervorheben</label>
     <p class="hint">${LEGEND}</p>
     <p class="hint" id="mh"></p>
+  </div>
+  <div class="card" id="stkc">
+    <div class="kick b">Vom Band zum Parkett</div>
+    <label class="tg"><input type="checkbox" id="stk"> Band stapeln: das Band mit einer zweiten Verschiebung τ₂ übereinanderlegen</label>
+    <div id="stkw" style="display:none">
+      <div class="row seg" id="stks" style="margin-top:8px"></div>
+      <div id="sbd" style="margin-top:10px"></div>
+      <p class="task" style="margin-top:8px">Welche Symmetrien des Bandes bleiben im Parkett erhalten? Was kommt dazu?</p>
+      <details><summary>Auflösung zeigen</summary><div id="stkr"></div></details>
+    </div>
   </div>`;
   const gens=app.querySelector('#gens');
   for(const k in GENINFO){const b=document.createElement('button');b.innerHTML=`${GENINFO[k][0]}<small>${GENINFO[k][1]}</small>`;b.className=bl.gens[k]?'on':'';b.onclick=()=>{bl.gens[k]=!bl.gens[k];b.className=bl.gens[k]?'on':'';draw()};gens.appendChild(b);}
@@ -272,6 +282,25 @@ function viewBand(app){
   app.querySelector('#mh').textContent=bl.motif==='F'?'Der Buchstabe F hat selbst keine Symmetrie. Alle Symmetrien des Bandes kommen von den gewählten Abbildungen.':'Ziehen Sie die Ecken des Dreiecks. Was passiert, wenn das Motiv selbst symmetrisch ist?';
   for(const [id,key] of [['sh','hide'],['se','elem'],['sc','cell']]){const c=app.querySelector('#'+id);c.checked=bl.show[key];c.onchange=()=>{bl.show[key]=c.checked;draw()};}
   const {svg,g}=bandBoard(app.querySelector('#bd'));
+  const SR=3,SH=2*BH,sb=board(app.querySelector('#sbd'),BX,-SR*SH/2,BW,SR*SH),sg=sb.g;
+  const sc=app.querySelector('#stk'),sw=app.querySelector('#stkw');sc.checked=bl.stack.on;sw.style.display=bl.stack.on?'block':'none';
+  sc.onchange=()=>{bl.stack.on=sc.checked;sw.style.display=sc.checked?'block':'none';draw()};
+  const ss=app.querySelector('#stks');[[0,'τ₂ senkrecht'],[.5,'um ½ τ versetzt'],[.25,'um ¼ τ versetzt']].forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.className=bl.stack.s===v?'onb':'';b.onclick=()=>{bl.stack.s=v;ss.querySelectorAll('button').forEach(x=>x.className='');b.className='onb';draw()};ss.appendChild(b);});
+  function drawStack(G,A,motif){
+    sg.innerHTML='';const nav=css('--navy'),mag=css('--mag'),K=Math.ceil(8/A.tau)+2;
+    for(let r=-1;r<=1;r++){const dy=r*SH,dx=r*bl.stack.s*A.tau;
+      el('line',{x1:BX,y1:dy-BH,x2:BX+BW,y2:dy-BH,stroke:css('--line'),'stroke-width':.04},sg);
+      for(let k=-K;k<=K;k++)for(const e of G){
+        const f=p=>{const q=isoApply(e,p);return V(q.x+k*A.tau+dx,q.y+dy)},col=r===0?nav:mag;
+        if(bl.motif==='frei')el('polygon',{points:ptsAttr(bl.pts.map(f)),fill:r===0?css('--navyL'):css('--magL'),stroke:col,'stroke-width':.07,'stroke-linejoin':'round'},sg);
+        else el('path',{d:segPath(mapSegs(FMOTIF,f),0),fill:'none',stroke:col,'stroke-width':.15,'stroke-linecap':'round'},sg);}}
+    const ink=css('--ink'),x0=BX+1.2,dx1=bl.stack.s*A.tau;arrow(sg,V(x0,-BH+.3),V(x0+dx1+(dx1?0:0.001),SH-BH+.3),ink,.07);label(sg,V(x0+dx1/2+.45,.2),'τ₂',ink,.5);
+    const keep=['Q','L','D','S'].filter(k=>A.set[k]),ok=bl.stack.s===0||bl.stack.s===.5,stay=ok?keep:keep.filter(k=>k==='D'),lost=keep.filter(k=>!stay.includes(k));
+    const N={Q:'Querachsen',L:'Längsachsen',D:'Halbdrehungen',S:'Schubspiegelungen'};
+    app.querySelector('#stkr').innerHTML=`<p class="hint"><b>Bleibt erhalten:</b> die Verschiebung τ${stay.length?', '+stay.map(k=>N[k]).join(', '):''}.${lost.length?` <b>Geht verloren:</b> ${lost.map(k=>N[k]).join(', ')} – die Nachbarreihe passt nicht mehr dazu, weil sie um ¼ τ versetzt ist.`:''}</p>
+      <p class="hint"><b>Neu dazu:</b> die Verschiebung τ₂ und alle Verkettungen mit ihr – zum Beispiel ${stay.includes('L')?'neue Längsachsen genau zwischen zwei Reihen (L verkettet mit τ₂), ':''}${stay.includes('D')?'neue Drehzentren zwischen den Reihen (D verkettet mit τ₂), ':''}Verschiebungen in schräge Richtungen (τ verkettet mit τ₂).</p>
+      ${A.set.D?'<p class="hint">Halbdrehungen überleben jedes Stapeln: Eine Halbdrehung schickt die Reihe darüber auf die Reihe darunter – genau so, wie gestapelt wurde.</p>':''}`;
+  }
   let drag=null;
   function draw(){
     g.innerHTML='';strip(g);
@@ -285,6 +314,7 @@ function viewBand(app){
       else el('path',{d:segPath(mapSegs(FMOTIF,f),0),fill:'none',stroke:col,'stroke-width':.15,'stroke-linecap':'round'},g);
     }
     if(bl.show.cell)tauArrow(g,A.tau,0);
+    if(bl.stack.on)drawStack(G,A);
     if(bl.show.elem&&!bl.show.hide)drawElems(g,A);
     if(bl.motif==='frei')bl.pts.forEach((p,i)=>handle(g,p,mag,'P'+i));
     const chosen=['T'].concat(keys).join(', '),extra=['Q','L','D','S'].filter(k=>A.set[k]&&!bl.gens[k]);
@@ -552,7 +582,9 @@ function viewVieleck(app){
     const an=angles(P);
     app.querySelector('#sv').textContent=`${dv.step}: ${STEPS[dv.step-1]}`;
     app.querySelector('#badges').innerHTML=an.map((a,i)=>`<span class="badge"><span class="sw" style="background:var(${WCOL[i]})"></span>${GREEK[i]} = ${fmt(a)}°</span>`).join('')+
-      `<span class="badge g">${n===3?'2 · (α + β + γ) = 2 · 180° = 360°':'α + β + γ + δ = 360°'}</span>`+(n===4&&an.some(a=>a>180)?'<span class="badge m">nicht konvex</span>':'');
+      `<span class="badge g">${n===3?'2 · (α + β + γ) = 2 · 180° = 360°':'α + β + γ + δ = 360°'}</span>`+(n===4&&an.some(a=>a>180)?'<span class="badge m">nicht konvex</span>':'')+
+      (dv.step===3?'<span class="badge o">Das ist ein Band vom <b>Typ 2</b> (T, D): Verschiebung τ₁ und Halbdrehungen um die Seitenmitten – wie in Teil I. Besondere Formen können weitere Symmetrien haben.</span>':'')+
+      (dv.step===4?'<span class="badge o">Parkett = Band, nochmals verschoben um τ₂. Die Halbdrehungen des Bandes bleiben erhalten – ausprobieren im Band-Labor unter „Vom Band zum Parkett“.</span>':'');
   }
   svg.addEventListener('pointerdown',e=>{const h=e.target.dataset&&e.target.dataset.h;if(h){drag=+h[1];svg.setPointerCapture(e.pointerId);e.preventDefault();}});
   svg.addEventListener('pointermove',e=>{if(drag===null)return;const p=svgPoint(svg,e),q=V(Math.max(-4,Math.min(4,Math.round(p.x*2)/2)),Math.max(-4,Math.min(4,Math.round(p.y*2)/2)));
@@ -584,9 +616,10 @@ function viewHome(app){
 // ---------- Routing ----------
 function route(){
   const h=(location.hash||'#start').slice(1), app=document.getElementById('app');
-  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===h));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===h||(h==='band-stapeln'&&b.dataset.v==='band')));
   document.getElementById('nav').style.display=h.startsWith('live')?'none':'flex';
   if(h==='band')viewBand(app);
+  else if(h==='band-stapeln'){bl.stack.on=true;viewBand(app);setTimeout(()=>{const c=document.getElementById('stkc');if(c)c.scrollIntoView({block:'start'});},50);}
   else if(h==='bestimmen')viewFinder(app);
   else if(h==='ecken')viewEcken(app);
   else if(h==='vieleck')viewVieleck(app);
